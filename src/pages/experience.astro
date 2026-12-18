@@ -2,153 +2,224 @@
 import Layout from '../layouts/Layout.astro';
 
 const education = [
-  {
-    degree: "MS in Computer Science",
-    university: "Columbia University",
-    period: "Dec 2025",
-    details: "GPA: 3.9/4.0. Courses: Distributed Systems, High Performance Machine Learning, Natural Language Processing, Agents for Work.",
-    icon: '/columbia.png'
-  },
-  {
-    degree: "BS in Computer Science",
-    university: "National Taiwan University",
-    period: "Jan 2021",
-    details: "GPA: 4.1/4.3. Courses: Data Structures, Computer Networks, Compiler Design, Operating Systems, Machine Learning.",
-    icon: '/ntu.png'
-  }
+	{
+		degree: "MS in Computer Science",
+		university: "Columbia University",
+		location: "New York, NY",
+		period: "Dec 2025",
+		details: "GPA: 3.9/4.0. Courses: Distributed Systems, High Performance Machine Learning, Natural Language Processing, Agents for Work.",
+		icon: '/columbia.png',
+	},
+	{
+		degree: "BS in Computer Science",
+		university: "National Taiwan University",
+		location: "Taipei, TW",
+		period: "Jan 2021",
+		details: "GPA: 4.1/4.3. Courses: Data Structures, Computer Networks, Compiler Design, Operating Systems, Machine Learning.",
+		icon: '/ntu.png',
+	},
 ];
 
 const experience = [
-  {
-    role: "Teaching Assistant",
-    company: "Columbia University",
-    period: "Fall 2024 - Fall 2025",
-    description: [
-      "TA for Distributed Systems & Advanced Software Engineering.",
-      "Led office hours and code reviews for 100+ students, covering topics like distributed consensus (Paxos) and software engineering concepts."
-    ],
-    icon: '/columbia.png'
-  },
-  {
-    role: "Software Engineer",
-    company: "Trend Micro",
-    period: "Aug 2022 - May 2024",
-    description: [
-      "Designed RESTful APIs for a SOC platform, orchestrated TB-scale ETL pipelines with Airflow, and launched a network attack detection feature.",
-      "Reduced Azure cloud costs by 50% and saved over 40% of service spin-up time."
-    ],
-    icon: '/trendmicro.png'
-  },
-  {
-    role: "Software Engineer",
-    company: "Micron",
-    period: "Jun 2022 - Aug 2022",
-    description: [
-      "Optimized C++ probe data applications, which reduced runtime and saved $6M annually in operational costs."
-    ],
-    icon: '/micron.png'
-  },
-  {
-    role: "Research Assistant",
-    company: "National Taiwan University",
-    period: "Sep 2021 - Jan 2022",
-    description: [
-      "Advisor: Jyh-Shing Roger Jang.",
-      "Trained a Mandarin ASR model with the Kaldi toolkit, improving word error rate by 3% by incorporating MatBN data."
-    ],
-    icon: '/ntu.png'
-  },
-  {
-    role: "Undergraduate Researcher",
-    company: "National Taiwan University",
-    period: "Jul 2020 - Aug 2020",
-    description: [
-      "Advisor: Mike Chen.",
-      "Designed and built a VR experience for racket sports using pneumatic force feedback.",
-      "Conducted user studies with 20+ participants to gather feedback and enhance the experience."
-    ],
-    icon: '/ntu.png'
-  }
+	{
+		role: "Teaching Assistant",
+		company: "Columbia University",
+		location: "New York, NY",
+		period: "Fall 2024 – Fall 2025",
+		description: [
+			"Teaching Assistant for Distributed Systems (Fall 2025) and Advanced Software Engineering (Fall 2024).",
+			"Led office hours and mentored 100+ students on distributed consensus (Paxos) and software engineering concepts.",
+		],
+		icon: '/columbia.png',
+	},
+	{
+		role: "Software Engineer",
+		company: "Trend Micro",
+		location: "Taipei, TW",
+		period: "Aug 2022 – May 2024",
+		description: [
+			"Developed backend microservices and RESTful APIs for the central threat-data hub, orchestrating Airflow ETL and OLAP jobs to process TB-scale logs from 5+ sources into daily Exposure & Attack Index metrics and drill-down logs for SOC/CISO dashboards.",
+			"Partnered across Data Science, PM, Frontend, and upstream/downstream teams to productionize ML and statistical threat models, defining data schemas, delivery cadences, and cross-team data-sharing workflows.",
+			"Engineered and launched a new network attack data flow, presenting its security platform value to 160+ engineers and stakeholders to enable cross-team integration.",
+			"Reduced Azure cloud costs by 50% by auditing resource utilization and refactoring cloud infrastructure architecture.",
+			"Accelerated new-region service spin-up by over 40% (validated in UAE launch) by refactoring provisioning, deployment, and validation workflows into repeatable runbooks and resolving dependency errors.",
+		],
+		icon: '/trendmicro.png',
+	},
+	{
+		role: "Software Engineer",
+		company: "Micron",
+		location: "Taichung, TW",
+		period: "Jun 2022 – Aug 2022",
+		description: [
+			"Developed 2 custom C++ data loader classes to ingest new raw binary probe data formats, integrating them into the existing data pipeline.",
+		],
+		icon: '/micron.png',
+	},
+	{
+		role: "Research Assistant",
+		company: "National Taiwan University",
+		location: "Taipei, TW",
+		period: "Sep 2021 – Jan 2022",
+		description: [
+			"Advisor: Jyh-Shing Roger Jang.",
+			"Trained a Mandarin ASR model with the Kaldi toolkit, improving word error rate by 3% by incorporating MatBN data.",
+		],
+		icon: '/ntu.png',
+	},
+	{
+		role: "Undergraduate Researcher",
+		company: "National Taiwan University",
+		location: "Taipei, TW",
+		period: "Jul 2020 – Aug 2020",
+		description: [
+			"Advisor: Mike Chen.",
+			"Designed and built a VR experience for racket sports using pneumatic force feedback.",
+			"Conducted user studies with 20+ participants to gather feedback and enhance the experience.",
+		],
+		icon: '/ntu.png',
+	},
 ];
-
 ---
 
-<Layout title="Robin Liu | Experience">
+<Layout
+	title="Robin Liu | Experience"
+	description="Education and engineering experience of Robin (Hung-Ching) Liu across Columbia University, Trend Micro, Micron, and National Taiwan University."
+>
 	<div class="max-w-3xl mx-auto">
-		<h2 class="text-2xl font-bold mb-8">Education</h2>
-		<div class="relative border-l border-slate-200 dark:border-slate-800 ml-3 space-y-12 mb-16">
-			{education.map((item) => (
-				<div class="timeline-item group relative">
-					<div class="absolute -left-7 top-[0.125rem] w-14 h-14 rounded-full flex items-center justify-center bg-white ring-1 ring-black/10 dark:ring-white/10 overflow-hidden transition-transform duration-300 group-hover:scale-110 z-10">
-						<img src={item.icon} alt={`${item.university} logo`} class="w-full h-full object-cover" />
-					</div>
-					<div class="p-4 pl-12 rounded-lg transition-all duration-300 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 group-hover:shadow-xl group-hover:scale-[1.02]">
-						<div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2">
-							<h3 class="text-xl font-bold text-slate-900 dark:text-white">{item.university}</h3>
-							<span class="text-sm font-mono text-slate-500">{item.period}</span>
-						</div>
-						<div class="text-lg font-medium text-slate-700 dark:text-slate-200 mb-2">{item.degree}</div>
-						<p class="text-slate-600 dark:text-slate-400 leading-relaxed">{item.details}</p>
-					</div>
-				</div>
-			))}
-		</div>
-		
-		<h2 class="text-2xl font-bold mb-8">Experience</h2>
-		<div class="relative border-l border-slate-200 dark:border-slate-800 ml-3 space-y-12 mb-16">
-			{experience.map((item) => (
-				<div class="timeline-item group relative">
-					<div class="absolute -left-7 top-[0.125rem] w-14 h-14 rounded-full flex items-center justify-center bg-white ring-1 ring-black/10 dark:ring-white/10 overflow-hidden transition-transform duration-300 group-hover:scale-110 z-10">
-						<img
-							src={item.icon}
-							alt={`${item.company} logo`}
-							class:list={[
-								"w-full h-full",
-								(item.company === 'Trend Micro' || item.company === 'Micron') ? 'object-contain p-1' : 'object-cover'
-							]} />
-					</div>
-					<div class="p-4 pl-12 rounded-lg transition-all duration-300 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 group-hover:shadow-xl group-hover:scale-[1.02]">
-						<div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2">
-							<h3 class="text-xl font-bold text-slate-900 dark:text-white">{item.company}</h3>
-							<span class="text-sm font-mono text-slate-500">{item.period}</span>
-						</div>
-						<div class="text-lg font-medium text-slate-700 dark:text-slate-200 mb-2">{item.role}</div>
-						<ul class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-400">
-							{item.description.map((point) => (
-								<li>{point}</li>
-							))}
-						</ul>
-					</div>
-				</div>
-			))}
-		</div>
+		<h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white mb-10">
+			Experience &amp; Education
+		</h1>
 
+		<section class="mb-16">
+			<h2 class="text-xl font-bold text-slate-900 dark:text-white mb-8">Education</h2>
+			<div class="relative border-l border-slate-200 dark:border-slate-800 ml-5 sm:ml-7 space-y-10">
+				{education.map((item) => (
+					<div class="timeline-item group relative">
+						<div class="absolute -left-6 sm:-left-7 top-1 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-white ring-1 ring-black/10 dark:ring-white/10 overflow-hidden z-10">
+							<img
+								src={item.icon}
+								alt={`${item.university} logo`}
+								width="56"
+								height="56"
+								class="w-full h-full object-cover"
+							/>
+						</div>
+						<div class="p-4 pl-10 sm:pl-12 rounded-xl transition-colors duration-200 group-hover:bg-slate-50/80 dark:group-hover:bg-slate-900/60">
+							<div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1 mb-1">
+								<h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+									{item.university}
+								</h3>
+								<span class="text-xs sm:text-sm font-mono text-slate-500 dark:text-slate-400 shrink-0">
+									{item.period}
+								</span>
+							</div>
+							<div class="flex flex-wrap items-center gap-x-2 text-base font-medium text-slate-700 dark:text-slate-200 mb-2">
+								<span>{item.degree}</span>
+								<span class="text-slate-300 dark:text-slate-700">&middot;</span>
+								<span class="text-sm font-normal text-slate-500 dark:text-slate-400">{item.location}</span>
+							</div>
+							<p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+								{item.details}
+							</p>
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+
+		<section>
+			<h2 class="text-xl font-bold text-slate-900 dark:text-white mb-8">Experience</h2>
+			<div class="relative border-l border-slate-200 dark:border-slate-800 ml-5 sm:ml-7 space-y-10">
+				{experience.map((item) => (
+					<div class="timeline-item group relative">
+						<div class="absolute -left-6 sm:-left-7 top-1 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-white ring-1 ring-black/10 dark:ring-white/10 overflow-hidden z-10">
+							<img
+								src={item.icon}
+								alt={`${item.company} logo`}
+								width="56"
+								height="56"
+								class:list={[
+									"w-full h-full",
+									item.company === 'Trend Micro' || item.company === 'Micron'
+										? 'object-contain p-1.5'
+										: 'object-cover',
+								]}
+							/>
+						</div>
+						<div class="p-4 pl-10 sm:pl-12 rounded-xl transition-colors duration-200 group-hover:bg-slate-50/80 dark:group-hover:bg-slate-900/60">
+							<div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1 mb-1">
+								<h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+									{item.company}
+								</h3>
+								<span class="text-xs sm:text-sm font-mono text-slate-500 dark:text-slate-400 shrink-0">
+									{item.period}
+								</span>
+							</div>
+							<div class="flex flex-wrap items-center gap-x-2 text-base font-medium text-slate-700 dark:text-slate-200 mb-2">
+								<span>{item.role}</span>
+								<span class="text-slate-300 dark:text-slate-700">&middot;</span>
+								<span class="text-sm font-normal text-slate-500 dark:text-slate-400">{item.location}</span>
+							</div>
+							<ul class="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+								{item.description.map((point) => (
+									<li>{point}</li>
+								))}
+							</ul>
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
 	</div>
 </Layout>
 
 <style>
-	.timeline-item {
+	.timeline-item.reveal-pending {
 		opacity: 0;
-		transform: translateY(20px);
-		transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+		transform: translateY(16px);
+	}
+
+	.timeline-item.reveal-ready {
+		transition: opacity 0.45s ease-out, transform 0.45s ease-out;
 	}
 
 	.timeline-item.is-visible {
 		opacity: 1;
 		transform: translateY(0);
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.timeline-item.reveal-pending,
+		.timeline-item.reveal-ready {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
+	}
 </style>
 
 <script>
-	const observer = new IntersectionObserver((entries) => {
-		entries.forEach(entry => {
-			if (entry.isIntersecting) {
-				entry.target.classList.add('is-visible');
-				observer.unobserve(entry.target);
-			}
-		});
-	}, { threshold: 0.1 });
-
+	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const timelineItems = document.querySelectorAll('.timeline-item');
-	timelineItems.forEach(item => observer.observe(item));
+
+	if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (entry.isIntersecting) {
+						entry.target.classList.remove('reveal-pending');
+						entry.target.classList.add('is-visible');
+						observer.unobserve(entry.target);
+					}
+				});
+			},
+			{ threshold: 0.1 }
+		);
+
+		timelineItems.forEach((item) => {
+			item.classList.add('reveal-pending', 'reveal-ready');
+			observer.observe(item);
+		});
+	}
 </script>

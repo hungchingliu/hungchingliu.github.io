@@ -1,0 +1,210 @@
+---
+interface Props {
+	type: 'sharded-kv' | 'bustub' | 'citescope';
+}
+
+const { type } = Astro.props;
+---
+
+<div class="w-full bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 px-4 py-6 sm:px-8 sm:py-7 overflow-x-auto">
+	{type === 'sharded-kv' && (
+		<svg
+			viewBox="0 0 760 250"
+			class="w-full h-auto max-w-[760px] mx-auto block select-none"
+			role="img"
+			aria-label="Architecture diagram of a Sharded Distributed Key-Value Store using Paxos consensus, a replicated ShardMaster for dynamic shard reconfiguration, and a bounded State-Space Model Checker"
+		>
+			<defs>
+				<marker id="kv-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+					<path d="M 0 1 L 10 5 L 0 9 z" class="fill-slate-400 dark:fill-slate-500" />
+				</marker>
+				<marker id="kv-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+					<path d="M 0 1 L 10 5 L 0 9 z" class="fill-blue-500 dark:fill-blue-400" />
+				</marker>
+			</defs>
+
+			<!-- Client -->
+			<rect x="20" y="92" width="110" height="66" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="75" y="121" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[13px] font-bold">Client</text>
+			<text x="75" y="139" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Get / Put</text>
+
+			<!-- Client -> Cluster -->
+			<line x1="130" y1="125" x2="170" y2="125" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" marker-end="url(#kv-arrow)" />
+
+			<!-- Cluster container -->
+			<rect x="174" y="20" width="356" height="210" rx="12" class="fill-blue-50/50 dark:fill-blue-950/20 stroke-blue-300 dark:stroke-blue-800/80" stroke-width="1.5" stroke-dasharray="5 4" />
+			<text x="190" y="40" class="fill-blue-700 dark:fill-blue-300 text-[11px] font-semibold">Sharded KV Cluster (Go)</text>
+
+			<!-- ShardMaster -->
+			<rect x="234" y="52" width="236" height="42" rx="8" class="fill-white dark:fill-slate-900 stroke-blue-400 dark:stroke-blue-600" stroke-width="1.5" />
+			<text x="352" y="71" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">ShardMaster (Paxos Group)</text>
+			<text x="352" y="86" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Join / Leave / Move / Query Configs</text>
+
+			<!-- ShardMaster to Shard Groups -->
+			<line x1="294" y1="94" x2="258" y2="118" class="stroke-blue-500 dark:stroke-blue-400" stroke-width="1.5" marker-end="url(#kv-arrow-blue)" />
+			<line x1="410" y1="94" x2="446" y2="118" class="stroke-blue-500 dark:stroke-blue-400" stroke-width="1.5" marker-end="url(#kv-arrow-blue)" />
+
+			<!-- Shard Group 1 -->
+			<rect x="186" y="122" width="138" height="92" rx="8" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="255" y="142" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">Shard Group 1</text>
+			<text x="255" y="157" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Paxos Consensus</text>
+			<rect x="196" y="170" width="34" height="28" rx="6" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" stroke-width="1" />
+			<text x="213" y="188" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono font-semibold">R1</text>
+			<rect x="238" y="170" width="34" height="28" rx="6" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" stroke-width="1" />
+			<text x="255" y="188" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono font-semibold">R2</text>
+			<rect x="280" y="170" width="34" height="28" rx="6" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" stroke-width="1" />
+			<text x="297" y="188" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono font-semibold">R3</text>
+
+			<!-- Shard Migration between Groups -->
+			<line x1="328" y1="168" x2="376" y2="168" class="stroke-blue-500 dark:stroke-blue-400" stroke-width="1.5" marker-start="url(#kv-arrow-blue)" marker-end="url(#kv-arrow-blue)" />
+			<text x="352" y="159" text-anchor="middle" class="fill-blue-600 dark:fill-blue-400 text-[9px] font-mono font-semibold">Migrate</text>
+			<text x="352" y="182" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[8.5px]">KV + Dedup</text>
+
+			<!-- Shard Group 2 -->
+			<rect x="380" y="122" width="138" height="92" rx="8" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="449" y="142" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">Shard Group 2</text>
+			<text x="449" y="157" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Paxos Consensus</text>
+			<rect x="390" y="170" width="34" height="28" rx="6" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" stroke-width="1" />
+			<text x="407" y="188" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono font-semibold">R1</text>
+			<rect x="432" y="170" width="34" height="28" rx="6" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" stroke-width="1" />
+			<text x="449" y="188" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono font-semibold">R2</text>
+			<rect x="474" y="170" width="34" height="28" rx="6" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" stroke-width="1" />
+			<text x="491" y="188" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono font-semibold">R3</text>
+
+			<!-- Model Checker -> Cluster -->
+			<line x1="566" y1="125" x2="534" y2="125" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#kv-arrow)" />
+			<text x="550" y="116" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[9px] font-mono">Faults</text>
+
+			<!-- State-Space Model Checker -->
+			<rect x="568" y="20" width="172" height="210" rx="12" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="654" y="45" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">Model Checker</text>
+			<text x="654" y="61" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Bounded State Exploration</text>
+
+			<rect x="580" y="76" width="148" height="28" rx="6" class="fill-amber-50 dark:fill-amber-950/40 stroke-amber-200 dark:stroke-amber-800/70" stroke-width="1" />
+			<text x="654" y="94" text-anchor="middle" class="fill-amber-800 dark:fill-amber-300 text-[11px] font-medium">Network Partitions</text>
+
+			<rect x="580" y="112" width="148" height="28" rx="6" class="fill-amber-50 dark:fill-amber-950/40 stroke-amber-200 dark:stroke-amber-800/70" stroke-width="1" />
+			<text x="654" y="130" text-anchor="middle" class="fill-amber-800 dark:fill-amber-300 text-[11px] font-medium">Message Drops</text>
+
+			<rect x="580" y="148" width="148" height="28" rx="6" class="fill-amber-50 dark:fill-amber-950/40 stroke-amber-200 dark:stroke-amber-800/70" stroke-width="1" />
+			<text x="654" y="166" text-anchor="middle" class="fill-amber-800 dark:fill-amber-300 text-[11px] font-medium">Node Failures</text>
+
+			<rect x="580" y="188" width="148" height="26" rx="13" class="fill-emerald-50 dark:fill-emerald-950/40 stroke-emerald-300 dark:stroke-emerald-800" stroke-width="1" />
+			<text x="654" y="205" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300 text-[10px] font-semibold">Safety &amp; Linearizability</text>
+		</svg>
+	)}
+
+	{type === 'bustub' && (
+		<svg
+			viewBox="0 0 760 250"
+			class="w-full h-auto max-w-[760px] mx-auto block select-none"
+			role="img"
+			aria-label="Layered architecture diagram of BusTub relational database management system showing SQL Execution Engine, Extendible Hash Index, Buffer Pool Manager, Disk Storage, and Lock Manager"
+		>
+			<defs>
+				<marker id="db-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+					<path d="M 0 1 L 10 5 L 0 9 z" class="fill-slate-400 dark:fill-slate-500" />
+				</marker>
+				<marker id="db-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+					<path d="M 0 1 L 10 5 L 0 9 z" class="fill-blue-500 dark:fill-blue-400" />
+				</marker>
+			</defs>
+
+			<!-- Layer 1: SQL Execution Engine -->
+			<rect x="24" y="22" width="492" height="50" rx="10" class="fill-white dark:fill-slate-900 stroke-blue-400 dark:stroke-blue-600" stroke-width="1.5" />
+			<text x="270" y="44" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[13px] font-bold">SQL Execution Engine</text>
+			<text x="270" y="61" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Volcano Query Pipeline &middot; Scans &middot; Joins &middot; Aggregations &middot; Index Lookups</text>
+
+			<!-- Arrows from Execution Engine to Layer 2 -->
+			<line x1="142" y1="72" x2="142" y2="94" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" marker-end="url(#db-arrow)" />
+			<line x1="398" y1="72" x2="398" y2="94" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" marker-end="url(#db-arrow)" />
+
+			<!-- Layer 2A: Extendible Hash Index -->
+			<rect x="24" y="98" width="232" height="58" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="140" y="123" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">Extendible Hash Index</text>
+			<text x="140" y="141" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Dynamic Splitting &middot; Fast Key Lookups</text>
+
+			<!-- Index <-> Buffer Pool -->
+			<line x1="259" y1="127" x2="281" y2="127" class="stroke-blue-500 dark:stroke-blue-400" stroke-width="1.5" marker-start="url(#db-arrow-blue)" marker-end="url(#db-arrow-blue)" />
+
+			<!-- Layer 2B: Buffer Pool Manager -->
+			<rect x="284" y="98" width="232" height="58" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="400" y="123" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">Buffer Pool Manager</text>
+			<text x="400" y="141" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Thread-Safe Page Cache &middot; LRU Eviction</text>
+
+			<!-- Arrow to Disk Storage -->
+			<line x1="400" y1="156" x2="400" y2="178" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" marker-start="url(#db-arrow)" marker-end="url(#db-arrow)" />
+
+			<!-- Layer 3: Disk Storage -->
+			<rect x="24" y="182" width="492" height="46" rx="10" class="fill-slate-100 dark:fill-slate-900/70 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="270" y="203" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">Disk Manager &amp; Slotted Page Storage</text>
+			<text x="270" y="219" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Fixed-Size Page I/O &middot; Table Heaps &amp; Persistent Files</text>
+
+			<!-- Sidecar Links -->
+			<line x1="519" y1="47" x2="545" y2="47" class="stroke-blue-500 dark:stroke-blue-400" stroke-width="1.5" marker-start="url(#db-arrow-blue)" marker-end="url(#db-arrow-blue)" />
+			<line x1="519" y1="127" x2="545" y2="127" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" stroke-dasharray="4 3" marker-start="url(#db-arrow)" marker-end="url(#db-arrow)" />
+
+			<!-- Sidecar: Concurrency Control & Lock Manager -->
+			<rect x="548" y="22" width="188" height="206" rx="12" class="fill-blue-50/50 dark:fill-blue-950/20 stroke-blue-300 dark:stroke-blue-800/80" stroke-width="1.5" />
+			<text x="642" y="48" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">Lock Manager</text>
+			<text x="642" y="64" text-anchor="middle" class="fill-blue-700 dark:fill-blue-300 text-[10px] font-medium">Concurrency Control (C++)</text>
+
+			<rect x="564" y="82" width="156" height="34" rx="8" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="1" />
+			<text x="642" y="103" text-anchor="middle" class="fill-slate-800 dark:fill-slate-200 text-[11px] font-medium">Concurrent Transactions</text>
+
+			<rect x="564" y="126" width="156" height="34" rx="8" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="1" />
+			<text x="642" y="147" text-anchor="middle" class="fill-slate-800 dark:fill-slate-200 text-[11px] font-medium">Isolation Levels</text>
+
+			<rect x="564" y="170" width="156" height="34" rx="8" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="1" />
+			<text x="642" y="191" text-anchor="middle" class="fill-slate-800 dark:fill-slate-200 text-[11px] font-medium">Deadlock Prevention</text>
+		</svg>
+	)}
+
+	{type === 'citescope' && (
+		<svg
+			viewBox="0 0 760 210"
+			class="w-full h-auto max-w-[760px] mx-auto block select-none"
+			role="img"
+			aria-label="Pipeline diagram of CiteScope Generative Engine Optimization platform showing Persona Query Generation, Multi-LLM Probing, and Citation Analytics"
+		>
+			<defs>
+				<marker id="geo-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+					<path d="M 0 1 L 10 5 L 0 9 z" class="fill-blue-500 dark:fill-blue-400" />
+				</marker>
+			</defs>
+
+			<!-- Stage 1 -->
+			<rect x="24" y="28" width="204" height="154" rx="12" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="126" y="54" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">Persona Simulation</text>
+			<text x="126" y="70" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Intent-Driven Query Synthesis</text>
+			<rect x="44" y="86" width="164" height="28" rx="6" class="fill-slate-100 dark:fill-slate-800" />
+			<text x="126" y="104" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 text-[11px]">Target Brand &amp; Competitors</text>
+			<rect x="44" y="124" width="164" height="28" rx="6" class="fill-slate-100 dark:fill-slate-800" />
+			<text x="126" y="142" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 text-[11px]">Diverse User Personas</text>
+
+			<!-- Arrow 1 -> 2 -->
+			<line x1="228" y1="105" x2="270" y2="105" class="stroke-blue-500 dark:stroke-blue-400" stroke-width="1.5" marker-end="url(#geo-arrow)" />
+
+			<!-- Stage 2 -->
+			<rect x="276" y="28" width="208" height="154" rx="12" class="fill-blue-50/50 dark:fill-blue-950/20 stroke-blue-300 dark:stroke-blue-800/80" stroke-width="1.5" />
+			<text x="380" y="54" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">AI Search Probing</text>
+			<text x="380" y="70" text-anchor="middle" class="fill-blue-700 dark:fill-blue-300 text-[10px]">Flask Pipeline &middot; OpenAI API</text>
+			<rect x="296" y="88" width="168" height="32" rx="8" class="fill-white dark:fill-slate-900 stroke-blue-200 dark:stroke-blue-800" stroke-width="1" />
+			<text x="380" y="108" text-anchor="middle" class="fill-slate-800 dark:fill-slate-100 text-[11px] font-semibold">ChatGPT Responses</text>
+			<rect x="296" y="130" width="168" height="32" rx="8" class="fill-white dark:fill-slate-900 stroke-blue-200 dark:stroke-blue-800" stroke-width="1" />
+			<text x="380" y="150" text-anchor="middle" class="fill-slate-800 dark:fill-slate-100 text-[11px] font-semibold">Gemini Responses</text>
+
+			<!-- Arrow 2 -> 3 -->
+			<line x1="484" y1="105" x2="526" y2="105" class="stroke-blue-500 dark:stroke-blue-400" stroke-width="1.5" marker-end="url(#geo-arrow)" />
+
+			<!-- Stage 3 -->
+			<rect x="532" y="28" width="204" height="154" rx="12" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.5" />
+			<text x="634" y="54" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[12px] font-bold">GEO Visibility Audit</text>
+			<text x="634" y="70" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px]">Analytics Dashboard</text>
+			<rect x="552" y="86" width="164" height="28" rx="6" class="fill-emerald-50 dark:fill-emerald-950/40 stroke-emerald-200 dark:stroke-emerald-800/70" stroke-width="1" />
+			<text x="634" y="104" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300 text-[11px] font-medium">Citation Share &amp; Ranking</text>
+			<rect x="552" y="124" width="164" height="28" rx="6" class="fill-emerald-50 dark:fill-emerald-950/40 stroke-emerald-200 dark:stroke-emerald-800/70" stroke-width="1" />
+			<text x="634" y="142" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300 text-[11px] font-medium">Brand Visibility Trends</text>
+		</svg>
+	)}
+</div>
