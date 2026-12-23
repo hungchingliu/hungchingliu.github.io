@@ -557,8 +557,27 @@ const lifeApiBase = (
 		});
 	});
 
-	// Initial load + gentle 60s refresh for Current Activity
-	loadNowPlaying();
+	// Initial load + visibility-aware 60s refresh for Current Activity
+	let lastNowPlayingFetch = 0;
+	const refreshNowPlaying = (force = false) => {
+		const now = Date.now();
+		if (!force && now - lastNowPlayingFetch < 30_000) return;
+		lastNowPlayingFetch = now;
+		loadNowPlaying();
+	};
+
+	refreshNowPlaying(true);
 	loadTopItems('short_term');
-	window.setInterval(loadNowPlaying, 60_000);
+
+	window.setInterval(() => {
+		if (!document.hidden) {
+			refreshNowPlaying();
+		}
+	}, 60_000);
+
+	document.addEventListener('visibilitychange', () => {
+		if (!document.hidden) {
+			refreshNowPlaying();
+		}
+	});
 </script>

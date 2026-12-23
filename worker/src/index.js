@@ -3,7 +3,11 @@ const SPOTIFY_NOW_PLAYING_URL = 'https://api.spotify.com/v1/me/player/currently-
 
 const VALID_RANGES = new Set(['short_term', 'medium_term', 'long_term']);
 const NOW_PLAYING_CACHE_TTL_SECONDS = 30;
-const TOP_ITEMS_CACHE_TTL_SECONDS = 600;
+const TOP_ITEMS_CACHE_TTL_SECONDS = 3600;
+
+let cachedAccessToken = null;
+let cachedAccessTokenExpiresAt = 0;
+let inFlightTokenPromise = null;
 
 function getCorsHeaders(request, env) {
 	const origin = request.headers.get('Origin') || '';
@@ -113,25 +117,43 @@ async function getSpotifyAccessToken(env) {
 		throw new Error('Spotify credentials are not configured');
 	}
 
-	const basicAuth = btoa(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`);
-	const tokenRes = await fetch(SPOTIFY_TOKEN_URL, {
-		method: 'POST',
-		headers: {
-			Authorization: `Basic ${basicAuth}`,
-			'Content-Type': 'application/x-www-form-urlencoded',
-		},
-		body: new URLSearchParams({
-			grant_type: 'refresh_token',
-			refresh_token: env.SPOTIFY_REFRESH_TOKEN,
-		}),
-	});
-
-	if (!tokenRes.ok) {
-		throw new Error(`Spotify token refresh failed (${tokenRes.status})`);
+	const now = Date.now();
+	if (cachedAccessToken && now < cachedAccessTokenExpiresAt) {
+		return cachedAccessToken;
 	}
 
-	const { access_token: accessToken } = await tokenRes.json();
-	return accessToken;
+	if (inFlightTokenPromise) {
+		return inFlightTokenPromise;
+	}
+
+	inFlightTokenPromise = (async () => {
+		const basicAuth = btoa(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`);
+		const tokenRes = await fetch(SPOTIFY_TOKEN_URL, {
+			method: 'POST',
+			headers: {
+				Authorization: `Basic ${basicAuth}`,
+				'Content-Type': 'application/x-www-form-urlencoded',
+			},
+			body: new URLSearchParams({
+				grant_type: 'refresh_token',
+				refresh_token: env.SPOTIFY_REFRESH_TOKEN,
+			}),
+		});
+
+		if (!tokenRes.ok) {
+			throw new Error(`Spotify token refresh failed (${tokenRes.status})`);
+		}
+
+		const data = await tokenRes.json();
+		const expiresInSec = typeof data.expires_in === 'number' ? data.expires_in : 3600;
+		cachedAccessToken = data.access_token;
+		cachedAccessTokenExpiresAt = Date.now() + Math.max(60, expiresInSec - 120) * 1000;
+		return cachedAccessToken;
+	})().finally(() => {
+		inFlightTokenPromise = null;
+	});
+
+	return inFlightTokenPromise;
 }
 
 async function fetchNowPlaying(env) {

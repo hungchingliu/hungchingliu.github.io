@@ -4,7 +4,7 @@ Lightweight edge proxy for `/life` on `hungchingliu.github.io` that fetches live
 
 ## Endpoints
 - `GET /api/spotify/now-playing` — Currently playing track or podcast episode (cached 30s)
-- `GET /api/spotify/top?range=short_term|medium_term|long_term` — Top tracks, top artists, and aggregated genres (cached 10m)
+- `GET /api/spotify/top?range=short_term|medium_term|long_term` — Top tracks, top artists, and aggregated genres (cached 1h)
 - `GET /api/spotify?range=...` — Combined payload reusing the independent edge caches
 - `GET /health` — Health check
 
