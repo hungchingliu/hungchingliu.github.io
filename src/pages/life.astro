@@ -1,15 +1,564 @@
 ---
 import Layout from '../layouts/Layout.astro';
-// import VibeTunes from '../components/VibeTunes.astro'; // Uncomment when you want music
+
+const lifeApiBase = (
+	import.meta.env.PUBLIC_LIFE_API_URL || 'https://robin-life-api.hungchingliu.workers.dev'
+).replace(/\/+$/, '');
 ---
 
-<Layout title="Robin Liu | Life">
-    <div class="min-h-[50vh] flex flex-col justify-center items-center text-center">
-		<h1 class="text-2xl font-bold text-slate-300 dark:text-slate-700">
-			Coming Soon
-		</h1>
-        <p class="text-slate-400 mt-2">
-            I'm currently busy exploring the world. Check back later.
-        </p>
+<Layout
+	title="Robin Liu | Life"
+	description="Live Spotify playback (music & podcasts), top tracks, and favorite artists & genres from Robin (Hung-Ching) Liu."
+>
+	<div class="space-y-12" data-life-api={lifeApiBase} id="life-root">
+		<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+			<div>
+				<h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+					A Glimpse of Life
+				</h1>
+				<p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+					What's spinning on Spotify right now, plus my top artists, genres, and tracks.
+				</p>
+			</div>
+			<div
+				id="life-status"
+				class="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800"
+			>
+				<span id="life-status-dot" class="w-2 h-2 rounded-full bg-slate-400 animate-pulse"></span>
+				<span id="life-status-text">Loading live feed…</span>
+			</div>
+		</header>
+
+		<!-- Current Activity (Music & Podcasts) -->
+		<section aria-labelledby="now-playing-heading" class="space-y-4">
+			<div class="flex items-center justify-between gap-3">
+				<div class="flex items-center gap-2.5">
+					<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-900">
+						<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.72 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
+						</svg>
+					</span>
+					<h2 id="now-playing-heading" class="text-xl font-bold text-slate-900 dark:text-white">
+						Current Activity
+					</h2>
+				</div>
+				<span id="now-playing-updated" class="text-xs text-slate-400 dark:text-slate-500"></span>
+			</div>
+
+			<div id="now-playing-card">
+				<div class="h-24 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+			</div>
+		</section>
+
+		<!-- Time Range Filter for Top Artists & Top Tracks -->
+		<div class="pt-8 border-t border-slate-100 dark:border-slate-800 space-y-10">
+			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+				<h2 class="text-xl font-bold text-slate-900 dark:text-white">
+					On Repeat
+				</h2>
+				<div
+					role="tablist"
+					aria-label="Spotify time range"
+					id="range-tabs"
+					class="inline-flex self-start sm:self-auto p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium"
+				>
+					<button
+						type="button"
+						role="tab"
+						data-range="short_term"
+						aria-selected="true"
+						class="range-tab px-3 py-1.5 rounded-lg transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+					>
+						4 Weeks
+					</button>
+					<button
+						type="button"
+						role="tab"
+						data-range="medium_term"
+						aria-selected="false"
+						class="range-tab px-3 py-1.5 rounded-lg transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+					>
+						6 Months
+					</button>
+					<button
+						type="button"
+						role="tab"
+						data-range="long_term"
+						aria-selected="false"
+						class="range-tab px-3 py-1.5 rounded-lg transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+					>
+						All Time
+					</button>
+				</div>
+			</div>
+
+			<!-- Top Artists & Genres -->
+			<section aria-labelledby="top-artists-heading" class="space-y-4">
+				<h3 id="top-artists-heading" class="text-base font-semibold text-slate-800 dark:text-slate-200">
+					Top Artists &amp; Genres
+				</h3>
+
+				<div id="top-genres" class="flex flex-wrap gap-2"></div>
+
+				<div id="top-artists" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+					<div class="h-36 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+					<div class="h-36 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+					<div class="h-36 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+					<div class="h-36 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+					<div class="h-36 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+					<div class="h-36 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+				</div>
+			</section>
+
+			<!-- Top Tracks -->
+			<section aria-labelledby="top-tracks-heading" class="space-y-4">
+				<h3 id="top-tracks-heading" class="text-base font-semibold text-slate-800 dark:text-slate-200">
+					Top Tracks
+				</h3>
+
+				<div id="top-tracks" class="space-y-2.5">
+					<div class="h-16 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+					<div class="h-16 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+					<div class="h-16 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+					<div class="h-16 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse"></div>
+				</div>
+			</section>
+		</div>
 	</div>
 </Layout>
+
+<style>
+	@keyframes eq-bounce {
+		0%, 100% { transform: scaleY(0.35); }
+		50% { transform: scaleY(1); }
+	}
+	:global(.eq-bar) {
+		transform-origin: bottom;
+		animation: eq-bounce 0.9s ease-in-out infinite;
+	}
+	:global(.eq-bar:nth-child(2)) { animation-delay: 0.2s; }
+	:global(.eq-bar:nth-child(3)) { animation-delay: 0.45s; }
+	@media (prefers-reduced-motion: reduce) {
+		:global(.eq-bar) { animation: none; }
+	}
+</style>
+
+<script>
+	const root = document.getElementById('life-root');
+	const apiBase = root?.dataset.lifeApi || '';
+
+	const statusDot = document.getElementById('life-status-dot');
+	const statusText = document.getElementById('life-status-text');
+	const nowPlayingCardEl = document.getElementById('now-playing-card');
+	const nowPlayingUpdatedEl = document.getElementById('now-playing-updated');
+	const topGenresEl = document.getElementById('top-genres');
+	const topArtistsEl = document.getElementById('top-artists');
+	const topTracksEl = document.getElementById('top-tracks');
+	const rangeButtons = document.querySelectorAll<HTMLButtonElement>('.range-tab');
+
+	type TimeRange = 'short_term' | 'medium_term' | 'long_term';
+	const topCache = new Map<TimeRange, any>();
+	let activeRange: TimeRange = 'short_term';
+	let progressTimer: number | null = null;
+
+	function formatMs(ms: number | null | undefined): string {
+		if (ms == null || ms < 0) return '0:00';
+		const totalSec = Math.floor(ms / 1000);
+		const hrs = Math.floor(totalSec / 3600);
+		const mins = Math.floor((totalSec % 3600) / 60);
+		const secs = totalSec % 60;
+		if (hrs > 0) {
+			return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+		}
+		return `${mins}:${secs.toString().padStart(2, '0')}`;
+	}
+
+	function formatRelativeTime(isoString: string | null): string {
+		if (!isoString) return '';
+		const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+		if (diffSec < 60) return 'Just now';
+		const mins = Math.floor(diffSec / 60);
+		if (mins < 60) return `${mins}m ago`;
+		return `${Math.floor(mins / 60)}h ago`;
+	}
+
+	function setStatus(state: 'playing' | 'live' | 'error', text: string) {
+		if (!statusDot || !statusText) return;
+		statusDot.className = 'w-2 h-2 rounded-full';
+		if (state === 'playing') {
+			statusDot.classList.add('bg-emerald-500', 'animate-pulse');
+		} else if (state === 'live') {
+			statusDot.classList.add('bg-emerald-500');
+		} else {
+			statusDot.classList.add('bg-slate-400');
+		}
+		statusText.textContent = text;
+	}
+
+	function renderNotice(container: HTMLElement | null, message: string) {
+		if (!container) return;
+		container.replaceChildren();
+		const box = document.createElement('div');
+		box.className =
+			'col-span-full p-5 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-sm text-slate-500 dark:text-slate-400 text-center';
+		box.textContent = message;
+		container.appendChild(box);
+	}
+
+	function renderNowPlaying(data: any) {
+		if (progressTimer !== null) {
+			window.clearInterval(progressTimer);
+			progressTimer = null;
+		}
+		if (!nowPlayingCardEl) return;
+		nowPlayingCardEl.replaceChildren();
+
+		if (!data?.ok) {
+			renderNotice(nowPlayingCardEl, 'Live Spotify playback is temporarily unavailable.');
+			return;
+		}
+
+		if (nowPlayingUpdatedEl && data.fetchedAt) {
+			nowPlayingUpdatedEl.textContent = `Updated ${formatRelativeTime(data.fetchedAt)}`;
+		}
+
+		const item = data.nowPlaying;
+		if (!item) {
+			const idle = document.createElement('div');
+			idle.className =
+				'flex items-center gap-3.5 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 text-sm text-slate-500 dark:text-slate-400';
+
+			const dot = document.createElement('span');
+			dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-700 shrink-0';
+
+			const msg = document.createElement('span');
+			msg.textContent = 'Not playing anything on Spotify right now.';
+
+			idle.append(dot, msg);
+			nowPlayingCardEl.appendChild(idle);
+			setStatus('live', 'Synced via Cloudflare Workers');
+			return;
+		}
+
+		const isPodcast = item.mediaType === 'episode';
+		const isPlaying = Boolean(item.isPlaying);
+
+		const card = item.url ? document.createElement('a') : document.createElement('div');
+		if (item.url && card instanceof HTMLAnchorElement) {
+			card.href = item.url;
+			card.target = '_blank';
+			card.rel = 'noopener noreferrer';
+		}
+		card.className =
+			'group block p-5 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20 hover:shadow-md transition-all duration-200';
+
+		const topRow = document.createElement('div');
+		topRow.className = 'flex items-center gap-4';
+
+		const artBox = document.createElement('div');
+		artBox.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-slate-200 dark:bg-slate-800 shadow-sm';
+		if (item.image) {
+			const img = document.createElement('img');
+			img.src = item.image;
+			img.alt = `${item.subtitle || item.title} artwork`;
+			img.className = 'w-full h-full object-cover';
+			artBox.appendChild(img);
+		}
+
+		const info = document.createElement('div');
+		info.className = 'min-w-0 flex-1';
+
+		const badges = document.createElement('div');
+		badges.className = 'flex flex-wrap items-center gap-2 mb-1';
+
+		const statePill = document.createElement('span');
+		statePill.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400';
+
+		if (isPlaying) {
+			const eq = document.createElement('span');
+			eq.className = 'inline-flex items-end gap-0.5 h-3';
+			eq.setAttribute('aria-hidden', 'true');
+			for (let i = 0; i < 3; i++) {
+				const bar = document.createElement('span');
+				bar.className = 'eq-bar w-0.5 h-full rounded-full bg-emerald-500';
+				eq.appendChild(bar);
+			}
+			statePill.appendChild(eq);
+		}
+
+		const stateLbl = document.createElement('span');
+		stateLbl.textContent = isPlaying ? 'Now Playing' : 'Paused';
+		statePill.appendChild(stateLbl);
+		badges.appendChild(statePill);
+
+		const mediaBadge = document.createElement('span');
+		mediaBadge.className = isPodcast
+			? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300'
+			: 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300';
+		mediaBadge.textContent = isPodcast ? 'Podcast' : 'Music';
+		badges.appendChild(mediaBadge);
+
+		const titleEl = document.createElement('div');
+		titleEl.className =
+			'font-bold text-base sm:text-lg text-slate-900 dark:text-white truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors';
+		titleEl.textContent = item.title || 'Unknown';
+
+		const subEl = document.createElement('div');
+		subEl.className = 'text-xs sm:text-sm text-slate-600 dark:text-slate-300 truncate';
+		subEl.textContent = item.subtitle || '';
+
+		info.append(badges, titleEl, subEl);
+		topRow.append(artBox, info);
+		card.appendChild(topRow);
+
+		// Playback progress bar
+		if (typeof item.durationMs === 'number' && item.durationMs > 0 && typeof item.progressMs === 'number') {
+			const progressWrap = document.createElement('div');
+			progressWrap.className = 'mt-4 space-y-1.5';
+
+			const barBg = document.createElement('div');
+			barBg.className = 'w-full h-1.5 rounded-full bg-emerald-200/70 dark:bg-emerald-950 overflow-hidden';
+
+			const barFill = document.createElement('div');
+			barFill.className = 'h-full rounded-full bg-emerald-500 transition-[width] duration-1000 linear';
+			barBg.appendChild(barFill);
+
+			const timeRow = document.createElement('div');
+			timeRow.className = 'flex justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400';
+
+			const elapsedEl = document.createElement('span');
+			const totalEl = document.createElement('span');
+			totalEl.textContent = formatMs(item.durationMs);
+			timeRow.append(elapsedEl, totalEl);
+
+			progressWrap.append(barBg, timeRow);
+			card.appendChild(progressWrap);
+
+			let currentMs = Math.min(item.progressMs, item.durationMs);
+			const paintProgress = () => {
+				const pct = Math.min(100, Math.max(0, (currentMs / item.durationMs) * 100));
+				barFill.style.width = `${pct.toFixed(2)}%`;
+				elapsedEl.textContent = formatMs(currentMs);
+			};
+			paintProgress();
+
+			if (isPlaying) {
+				progressTimer = window.setInterval(() => {
+					currentMs = Math.min(item.durationMs, currentMs + 1000);
+					paintProgress();
+				}, 1000);
+			}
+		}
+
+		nowPlayingCardEl.appendChild(card);
+		setStatus(
+			isPlaying ? 'playing' : 'live',
+			isPlaying ? (isPodcast ? 'Listening to a podcast' : 'Listening now') : 'Synced via Cloudflare Workers'
+		);
+	}
+
+	function renderTopSkeletons() {
+		if (topGenresEl) topGenresEl.replaceChildren();
+		if (topArtistsEl) {
+			topArtistsEl.replaceChildren();
+			for (let i = 0; i < 6; i++) {
+				const sk = document.createElement('div');
+				sk.className = 'h-36 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse';
+				topArtistsEl.appendChild(sk);
+			}
+		}
+		if (topTracksEl) {
+			topTracksEl.replaceChildren();
+			for (let i = 0; i < 4; i++) {
+				const sk = document.createElement('div');
+				sk.className = 'h-16 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 animate-pulse';
+				topTracksEl.appendChild(sk);
+			}
+		}
+	}
+
+	function renderTopItems(data: any) {
+		if (!data?.ok) {
+			if (topGenresEl) topGenresEl.replaceChildren();
+			const msg = data?.needsScope
+				? 'Re-authorize Spotify with the user-top-read scope to display Top Artists and Top Tracks.'
+				: 'Top artists and tracks are temporarily unavailable.';
+			renderNotice(topArtistsEl, msg);
+			renderNotice(topTracksEl, msg);
+			return;
+		}
+
+		// Top Genres
+		if (topGenresEl) {
+			topGenresEl.replaceChildren();
+			const genres = Array.isArray(data.topGenres) ? data.topGenres : [];
+			for (const g of genres) {
+				const pill = document.createElement('span');
+				pill.className =
+					'px-2.5 py-1 rounded-full text-xs font-medium capitalize bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800';
+				pill.textContent = g.name;
+				topGenresEl.appendChild(pill);
+			}
+		}
+
+		// Top Artists
+		if (topArtistsEl) {
+			topArtistsEl.replaceChildren();
+			const artists = Array.isArray(data.topArtists) ? data.topArtists : [];
+			if (artists.length === 0) {
+				renderNotice(topArtistsEl, 'No top artists found for this period yet.');
+			} else {
+				for (const artist of artists) {
+					const card = artist.url ? document.createElement('a') : document.createElement('div');
+					if (artist.url && card instanceof HTMLAnchorElement) {
+						card.href = artist.url;
+						card.target = '_blank';
+						card.rel = 'noopener noreferrer';
+					}
+					card.className =
+						'group flex flex-col items-center text-center p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-300 dark:hover:border-emerald-800 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200';
+
+					const avatar = document.createElement('div');
+					avatar.className =
+						'w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-900/10 dark:ring-white/10 mb-3';
+					if (artist.image) {
+						const img = document.createElement('img');
+						img.src = artist.image;
+						img.alt = artist.name;
+						img.loading = 'lazy';
+						img.className = 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300';
+						avatar.appendChild(img);
+					}
+
+					const nameEl = document.createElement('div');
+					nameEl.className =
+						'font-semibold text-sm text-slate-900 dark:text-white line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors';
+					nameEl.textContent = artist.name;
+
+					const genreEl = document.createElement('div');
+					genreEl.className = 'mt-1 text-xs text-slate-500 dark:text-slate-400 capitalize line-clamp-1';
+					genreEl.textContent = artist.genres?.[0] || 'Artist';
+
+					card.append(avatar, nameEl, genreEl);
+					topArtistsEl.appendChild(card);
+				}
+			}
+		}
+
+		// Top Tracks
+		if (topTracksEl) {
+			topTracksEl.replaceChildren();
+			const tracks = Array.isArray(data.topTracks) ? data.topTracks : [];
+			if (tracks.length === 0) {
+				renderNotice(topTracksEl, 'No top tracks found for this period yet.');
+			} else {
+				tracks.forEach((track: any, idx: number) => {
+					const row = track.url ? document.createElement('a') : document.createElement('div');
+					if (track.url && row instanceof HTMLAnchorElement) {
+						row.href = track.url;
+						row.target = '_blank';
+						row.rel = 'noopener noreferrer';
+					}
+					row.className =
+						'group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-all duration-200';
+
+					const rankEl = document.createElement('span');
+					rankEl.className = 'w-6 text-right text-xs font-mono text-slate-400 dark:text-slate-500 shrink-0';
+					rankEl.textContent = String(idx + 1).padStart(2, '0');
+
+					const artBox = document.createElement('div');
+					artBox.className = 'w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-200 dark:bg-slate-800';
+					if (track.albumArt) {
+						const img = document.createElement('img');
+						img.src = track.albumArt;
+						img.alt = `${track.album || track.title} cover`;
+						img.loading = 'lazy';
+						img.className = 'w-full h-full object-cover';
+						artBox.appendChild(img);
+					}
+
+					const info = document.createElement('div');
+					info.className = 'min-w-0 flex-1';
+
+					const titleEl = document.createElement('div');
+					titleEl.className =
+						'font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors';
+					titleEl.textContent = track.title || 'Unknown Track';
+
+					const artistEl = document.createElement('div');
+					artistEl.className = 'text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate';
+					artistEl.textContent = track.artists || '';
+
+					info.append(titleEl, artistEl);
+
+					const durEl = document.createElement('span');
+					durEl.className = 'text-xs font-mono text-slate-400 dark:text-slate-500 shrink-0';
+					durEl.textContent = formatMs(track.durationMs);
+
+					row.append(rankEl, artBox, info, durEl);
+					topTracksEl.appendChild(row);
+				});
+			}
+		}
+	}
+
+	async function loadNowPlaying() {
+		try {
+			const res = await fetch(`${apiBase}/api/spotify/now-playing`);
+			const data = await res.json();
+			renderNowPlaying(data);
+		} catch {
+			renderNowPlaying({ ok: false });
+			setStatus('error', 'Unable to reach live API');
+		}
+	}
+
+	async function loadTopItems(range: TimeRange) {
+		activeRange = range;
+		if (topCache.has(range)) {
+			renderTopItems(topCache.get(range));
+			return;
+		}
+		renderTopSkeletons();
+		try {
+			const res = await fetch(`${apiBase}/api/spotify/top?range=${range}`);
+			const data = await res.json();
+			if (data.ok) topCache.set(range, data);
+			if (activeRange === range) {
+				renderTopItems(data);
+			}
+		} catch {
+			if (activeRange === range) {
+				renderTopItems({ ok: false });
+			}
+		}
+	}
+
+	function updateTabStyles(selected: TimeRange) {
+		rangeButtons.forEach((btn) => {
+			const isSelected = btn.dataset.range === selected;
+			btn.setAttribute('aria-selected', String(isSelected));
+			if (isSelected) {
+				btn.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+				btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+			} else {
+				btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+				btn.classList.add('text-slate-500', 'dark:text-slate-400');
+			}
+		});
+	}
+
+	rangeButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const range = btn.dataset.range as TimeRange;
+			if (!range || range === activeRange) return;
+			updateTabStyles(range);
+			loadTopItems(range);
+		});
+	});
+
+	// Initial load + gentle 60s refresh for Current Activity
+	loadNowPlaying();
+	loadTopItems('short_term');
+	window.setInterval(loadNowPlaying, 60_000);
+</script>

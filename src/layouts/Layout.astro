@@ -25,6 +25,7 @@ const navItems = [
 	{ href: '/', label: 'About' },
 	{ href: '/experience', label: 'Experience' },
 	{ href: '/projects', label: 'Projects' },
+	{ href: '/life', label: 'Life' },
 ];
 ---
 
@@ -77,7 +78,7 @@ const navItems = [
 					RL.
 				</a>
 				<div class="flex items-center gap-3 sm:gap-6">
-					<div class="flex items-center space-x-4 sm:space-x-8 text-sm font-medium">
+					<div class="flex items-center space-x-3.5 sm:space-x-8 text-xs sm:text-sm font-medium">
 						{navItems.map((item) => {
 							const isActive = currentPath === normalizePath(item.href);
 							return (
